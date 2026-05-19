@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#0077b6"/>
+  <rect width="512" height="512" rx="100" fill="url(#g)"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0077b6"/>
+      <stop offset="100%" stop-color="#48cae4"/>
+    </linearGradient>
+  </defs>
+  <!-- Wave shape -->
+  <path d="M60 310 Q130 260 200 310 Q270 360 340 310 Q410 260 460 290 L460 420 Q410 400 340 420 Q270 440 200 420 Q130 400 60 420 Z" fill="white" opacity="0.25"/>
+  <path d="M40 350 Q110 300 180 350 Q250 400 320 350 Q390 300 460 330 L460 460 L40 460 Z" fill="white" opacity="0.15"/>
+  <!-- Text -->
+  <text x="256" y="230" font-family="Arial,sans-serif" font-size="96" font-weight="900" text-anchor="middle" fill="white">沖縄</text>
+  <text x="256" y="310" font-family="Arial,sans-serif" font-size="44" font-weight="700" text-anchor="middle" fill="white" opacity="0.9">OKINAWA</text>
+</svg>

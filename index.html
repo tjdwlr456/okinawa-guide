@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🌊 오키나와 실전 가이드</title>
+
+<!-- PWA 필수 -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0077b6">
+
+<!-- iOS 홈화면 추가 지원 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오키나와">
+<link rel="apple-touch-icon" href="icon.svg">
+
+<!-- 기타 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="남편과 첫 오키나와 2박3일 — 실전 여행 운영 도구">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f0f8ff;color:#2d3748;-webkit-tap-highlight-color:transparent}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0077b6 0%,#00b4d8 60%,#48cae4 100%);color:white;text-align:center;padding:22px 16px 14px;position:relative}
+.hero h1{font-size:21px;font-weight:800;letter-spacing:-0.5px}
+.hero .sub{font-size:12px;opacity:.85;margin-top:3px}
+.hero .badges{display:flex;justify-content:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600}
+.edit-toggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.25);border:none;color:white;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.edit-toggle.on{background:#ff6b6b}
+
+/* TABS */
+.tabs{display:flex;background:white;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:2px solid #e2e8f0;position:sticky;top:0;z-index:100;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:11px 12px;font-size:12px;font-weight:600;color:#718096;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.active{color:#0077b6;border-bottom-color:#0077b6}
+
+/* CONTENT */
+.content{display:none;padding:13px 13px 44px;max-width:600px;margin:0 auto}
+.content.active{display:block}
+
+/* CARDS */
+.card{background:white;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);position:relative}
+.card-title{font-size:11px;font-weight:700;color:#718096;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:13px;gap:8px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:#718096;font-size:12px;flex-shrink:0}
+.info-value{font-weight:600;color:#2d3748;text-align:right}
+
+/* BUTTONS */
+.btn{border:none;border-radius:8px;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:36px}
+.btn-map{background:#ebf8ff;color:#2b6cb0}
+.btn-copy{background:#f0fff4;color:#276749}
+.btn-call{background:#fff5f5;color:#c53030}
+.btn-amber{background:#fff8e6;color:#b7791f}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+/* SECTION TITLE */
+.sec{font-size:14px;font-weight:800;color:#2d3748;margin:16px 0 8px}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dash-card{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);text-align:center}
+.dash-num{font-size:30px;font-weight:800;color:#0077b6;line-height:1}
+.dash-sub{font-size:11px;color:#718096;margin-top:4px}
+.dash-full{grid-column:1/-1}
+.progress-bar{background:#e2e8f0;border-radius:10px;height:6px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#0077b6,#48cae4);border-radius:10px;transition:width .4s}
+.progress-text{font-size:11px;color:#718096;margin-top:4px;text-align:right}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.quick-btn{background:white;border:none;border-radius:12px;padding:13px 10px;font-size:12px;font-weight:700;color:#2d3748;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.07);text-align:center;line-height:1.4}
+.quick-btn .qi{font-size:20px;display:block;margin-bottom:4px}
+
+/* FLIGHT */
+.flight-card{background:linear-gradient(135deg,#0077b6,#023e8a);color:white;border-radius:14px;padding:14px;margin-bottom:10px}
+.flight-route{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;justify-content:center;margin-bottom:6px}
+.flight-info{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
+
+/* TIMELINE */
+.day-header{display:flex;align-items:center;gap:10px;background:white;border-radius:14px;padding:12px 14px;margin-bottom:3px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;user-select:none}
+.day-badge{background:#0077b6;color:white;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;flex-shrink:0}
+.day-title{font-size:14px;font-weight:700;flex:1}
+.day-toggle{color:#a0aec0;transition:transform .2s}
+.day-header.open .day-toggle{transform:rotate(180deg)}
+.timeline{padding-left:6px;margin-bottom:14px;display:none}
+.timeline.open{display:block}
+.tl-item{display:flex;gap:10px;padding:7px 0;position:relative}
+.tl-item::before{content:'';position:absolute;left:26px;top:0;bottom:0;width:2px;background:#e2e8f0}
+.tl-item:last-of-type::before{display:none}
+.tl-time{font-size:11px;font-weight:700;color:#0077b6;width:40px;flex-shrink:0;padding-top:2px}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:#0077b6;border:3px solid white;box-shadow:0 0 0 2px #0077b6;flex-shrink:0;margin-top:2px;z-index:1}
+.tl-body{background:white;border-radius:12px;padding:9px 12px;flex:1;box-shadow:0 2px 6px rgba(0,0,0,.06);position:relative}
+.tl-name{font-size:13px;font-weight:700}
+.tl-note{font-size:12px;color:#718096;margin-top:2px}
+.chip{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;margin-top:5px;margin-right:4px}
+.chip-blue{background:#ebf8ff;color:#2b6cb0}
+.chip-amber{background:#fff8e6;color:#b7791f}
+.chip-green{background:#f0fff4;color:#276749}
+
+/* PLACES */
+.card-head{display:flex;align-items:flex-start;gap:10px}
+.card-icon{font-size:22px;flex-shrink:0}
+.card-name{font-size:14px;font-weight:700}
+.card-sub{font-size:12px;color:#718096;margin-top:2px}
+.card-tip{background:#f7fafc;border-radius:8px;padding:7px 10px;margin-top:8px;font-size:12px;color:#4a5568;border-left:3px solid #0077b6}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600}
+.tag-blue{background:#ebf8ff;color:#2b6cb0}
+.tag-green{background:#f0fff4;color:#276749}
+.tag-orange{background:#fffaf0;color:#c05621}
+.tag-purple{background:#faf5ff;color:#6b46c1}
+.mapcode{font-size:11px;color:#718096;background:#f7fafc;border-radius:6px;padding:3px 8px;margin-top:5px;display:inline-block;font-family:monospace}
+
+/* CHECKLIST */
+.check-group{background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.check-group-title{font-size:14px;font-weight:700;margin-bottom:10px}
+.check-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0f0;min-height:44px}
+.check-item:last-of-type{border-bottom:none}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid #cbd5e0;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.check-item.done .check-box{background:#0077b6;border-color:#0077b6}
+.check-item.done .check-box::after{content:'✓';color:white;font-size:13px;font-weight:700}
+.check-label{font-size:13px;flex:1;cursor:pointer}
+.check-item.done .check-label{color:#a0aec0;text-decoration:line-through}
+
+/* PHRASES */
+.phrase-cat{margin-bottom:16px}
+.pcat-title{font-size:12px;font-weight:700;color:#0077b6;margin-bottom:8px;padding:5px 10px;background:#ebf8ff;border-radius:8px;display:inline-block}
+.phrase-card{background:white;border-radius:12px;padding:12px 14px;margin-bottom:6px;box-shadow:0 2px 6px rgba(0,0,0,.05);cursor:pointer;position:relative;min-height:44px}
+.phrase-jp{font-size:15px;font-weight:700}
+.phrase-read{font-size:12px;color:#0077b6;margin-top:2px;font-style:italic}
+.phrase-kr{font-size:12px;color:#718096;margin-top:1px}
+
+/* DRIVING */
+.rule-card{background:white;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.rule-title{font-size:14px;font-weight:700;margin-bottom:8px}
+.rule-list{list-style:none}
+.rule-list li{padding:7px 0;font-size:13px;border-bottom:1px solid #f0f0f0;display:flex;gap:8px;line-height:1.5}
+.rule-list li:last-child{border-bottom:none}
+.rule-list li::before{content:'▸';color:#0077b6;flex-shrink:0}
+
+/* ALERT */
+.alert{border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.alert-red{background:#fff5f5;border-left:4px solid #fc8181}
+.alert-amber{background:#fffaf0;border-left:4px solid #f6ad55}
+.alert-blue{background:#ebf8ff;border-left:4px solid #63b3ed}
+.alert-green{background:#f0fff4;border-left:4px solid #68d391}
+.alert-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.alert-body{font-size:12px;color:#4a5568;line-height:1.6}
+
+/* FUEL */
+.fuel-row{display:flex;gap:8px;margin-bottom:10px}
+.fuel-tag{flex:1;text-align:center;border-radius:10px;padding:10px 4px;font-size:12px;font-weight:700}
+.fuel-reg{background:#fff8e6;color:#b7791f}
+.fuel-hi{background:#faf5ff;color:#6b46c1}
+.fuel-die{background:#f0fff4;color:#276749}
+
+/* RAIN */
+.rain-card{background:white;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.rain-title{font-size:14px;font-weight:700;margin-bottom:8px}
+.rain-item{padding:8px 0;font-size:13px;border-bottom:1px solid #f0f0f0;line-height:1.5}
+.rain-item:last-child{border-bottom:none}
+
+/* STEP */
+.step{display:flex;gap:10px;padding:8px 0;font-size:13px;border-bottom:1px solid #f0f0f0}
+.step:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;background:#0077b6;color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-body{flex:1;line-height:1.5}
+
+/* EDIT MODE */
+.edit-actions{display:none}
+.editing .edit-actions{display:flex}
+.del-btn{background:none;border:none;color:#fc8181;font-size:18px;cursor:pointer;padding:4px;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.add-btn-dashed{width:100%;margin-top:8px;padding:10px;background:#ebf8ff;border:2px dashed #bee3f8;border-radius:10px;color:#2b6cb0;font-size:13px;font-weight:600;cursor:pointer;display:none}
+.editing .add-btn-dashed{display:block}
+.editing [contenteditable="true"]{outline:1.5px dashed #bee3f8;border-radius:4px;padding:1px 3px}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:white;border-radius:20px 20px 0 0;padding:22px 18px 30px;width:100%;max-width:500px}
+.modal h3{font-size:15px;font-weight:800;margin-bottom:14px}
+.modal label{font-size:12px;font-weight:600;color:#718096;display:block;margin-bottom:4px;margin-top:10px}
+.modal input,.modal textarea{width:100%;border:1.5px solid #e2e8f0;border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit;outline:none}
+.modal input:focus,.modal textarea:focus{border-color:#0077b6}
+.modal textarea{resize:none;height:65px}
+.modal-btns{display:flex;gap:8px;margin-top:14px}
+.btn-primary{flex:1;background:#0077b6;color:white;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-cancel{flex:1;background:#f7fafc;color:#718096;border:1.5px solid #e2e8f0;border-radius:10px;padding:13px;font-size:14px;font-weight:600;cursor:pointer}
+.pv-jp{font-size:22px;font-weight:800;margin-bottom:10px;text-align:center}
+.pv-read{font-size:17px;color:#0077b6;font-style:italic;margin-bottom:8px;text-align:center}
+.pv-kr{font-size:14px;color:#718096;margin-bottom:22px;text-align:center}
+
+/* EXPENSE TRACKER */
+.rate-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rate-row input{width:80px;border:1.5px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:16px;font-weight:700;text-align:right;outline:none;font-family:inherit;color:#0077b6}
+.rate-row input:focus{border-color:#0077b6}
+.rate-hint{font-size:12px;color:#718096;margin-top:6px}
+.exp-form{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;margin-top:10px}
+.exp-form input{border:1.5px solid #e2e8f0;border-radius:8px;padding:9px 10px;font-size:13px;font-family:inherit;outline:none;min-width:0}
+.exp-form input:focus{border-color:#0077b6}
+.exp-form select{border:1.5px solid #e2e8f0;border-radius:8px;padding:9px 8px;font-size:13px;font-family:inherit;outline:none;background:white;color:#2d3748}
+.exp-form .exp-add{background:#0077b6;color:white;border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.exp-list{margin-top:10px}
+.exp-item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:13px;min-height:44px}
+.exp-item:last-of-type{border-bottom:none}
+.exp-name{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp-day-tag{font-size:11px;color:#0077b6;background:#ebf8ff;border-radius:6px;padding:2px 7px;white-space:nowrap;flex-shrink:0}
+.exp-yen{font-weight:700;color:#2d3748;white-space:nowrap;flex-shrink:0}
+.exp-del{background:none;border:none;color:#fc8181;font-size:16px;cursor:pointer;padding:4px;min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.totals-box{margin-top:12px;background:linear-gradient(135deg,#0077b6,#023e8a);color:white;border-radius:12px;padding:14px 16px}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+.total-lbl{font-size:12px;opacity:.85}
+.total-val{font-size:15px;font-weight:800}
+.total-sub{font-size:12px;opacity:.8;text-align:right}
+.total-divider{border:none;border-top:1px solid rgba(255,255,255,.25);margin:8px 0}
+.exp-empty{text-align:center;color:#a0aec0;font-size:13px;padding:18px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:#2d3748;color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;transition:transform .25s;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <button class="edit-toggle" id="editToggle" onclick="toggleEdit()">✏️ 편집</button>
+  <h1>🌊 오키나와 실전 가이드</h1>
+  <div class="sub">남편과 첫 일본 오키나와 · 2박 3일</div>
+  <div class="badges">
+    <span class="badge">✈️ 5.23~5.25</span>
+    <span class="badge">🚗 렌터카</span>
+    <span class="badge" id="dday-badge">D-?</span>
+  </div>
+</div>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" onclick="showTab('dash',this)">🏠 대시보드</div>
+  <div class="tab" onclick="showTab('tl',this)">📅 일정</div>
+  <div class="tab" onclick="showTab('hub',this)">✈️ 핵심정보</div>
+  <div class="tab" onclick="showTab('drive',this)">🚗 렌터카</div>
+  <div class="tab" onclick="showTab('places',this)">🍜 맛집</div>
+  <div class="tab" onclick="showTab('check',this)">✅ 체크</div>
+  <div class="tab" onclick="showTab('phrase',this)">💬 회화</div>
+  <div class="tab" onclick="showTab('rain',this)">🌧 우천</div>
+</div>
+
+<!-- ==================== 대시보드 ==================== -->
+<div id="tab-dash" class="content active">
+  <div class="dash-grid" style="margin-top:4px">
+    <div class="dash-card">
+      <div class="dash-num" id="dday-num">-</div>
+      <div class="dash-sub">출발까지</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-num" id="check-pct">0%</div>
+      <div class="dash-sub">준비 완료</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-num" style="font-size:20px">~9.7원</div>
+      <div class="dash-sub">엔화 환율 (확인 필요)</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-num" style="font-size:22px">26°C</div>
+      <div class="dash-sub">5월 오키나와 평균</div>
+    </div>
+    <div class="dash-card dash-full">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px">✅ 체크리스트 진행률</div>
+      <div class="progress-bar"><div class="progress-fill" id="dash-prog" style="width:0%"></div></div>
+      <div class="progress-text" id="dash-prog-text">0 / 0 완료</div>
+    </div>
+  </div>
+
+  <div class="sec">⚡ 빠른 접근</div>
+  <div class="quick-grid">
+    <button class="quick-btn" onclick="showTab('hub',document.querySelectorAll('.tab')[2])">
+      <span class="qi">✈️</span>항공·렌터카<br>핵심정보
+    </button>
+    <button class="quick-btn" onclick="showTab('drive',document.querySelectorAll('.tab')[3])">
+      <span class="qi">🚗</span>렌터카<br>운전 가이드
+    </button>
+    <button class="quick-btn" onclick="showTab('phrase',document.querySelectorAll('.tab')[6])">
+      <span class="qi">💬</span>긴급<br>여행 회화
+    </button>
+    <button class="quick-btn" onclick="showTab('rain',document.querySelectorAll('.tab')[7])">
+      <span class="qi">🌧</span>비 오는 날<br>대체 일정
+    </button>
+  </div>
+
+  <div class="sec">⚠️ 여행 전 필수 확인</div>
+  <div class="alert alert-red">
+    <div class="alert-title">🚨 렌터카 반납 — 공항 도착 90분 전!</div>
+    <div class="alert-body">5.25(월) 오전 10:00 반납 · 진에어 LJ372 11:05 출발</div>
+  </div>
+  <div class="alert alert-amber">
+    <div class="alert-title">☔ 5월 = 오키나와 우기 시작</div>
+    <div class="alert-body">우산·우비 필수, 우천 대체 일정은 🌧 탭 확인</div>
+  </div>
+  <div class="alert alert-blue">
+    <div class="alert-title">🤿 스노쿨링 투어 사전 예약</div>
+    <div class="alert-body">파란 동굴(마에다 곶) 투어는 현장 당일 예약 불가 가능성 있음</div>
+  </div>
+  <div class="alert alert-green">
+    <div class="alert-title">📱 비짓재팬 등록 확인</div>
+    <div class="alert-body">Visit Japan Web 등록 완료 여부 확인 필요</div>
+  </div>
+
+  <!-- ── 환율 카드 ── -->
+  <div class="sec">💴 환율 설정</div>
+  <div class="card">
+    <div class="card-title">엔화 환율</div>
+    <div class="rate-row">
+      <span style="font-size:14px;font-weight:700">1엔 =</span>
+      <input type="number" id="rate-input" value="9.70" step="0.01" min="1" oninput="onRateChange()">
+      <span style="font-size:14px;font-weight:700">원</span>
+    </div>
+    <div class="rate-hint" id="rate-hint">1,000엔 ≈ 9,700원 &nbsp;|&nbsp; 10,000엔 ≈ 97,000원</div>
+  </div>
+
+  <!-- ── 경비 계산기 ── -->
+  <div class="sec">💰 여행 경비 계산</div>
+  <div class="card">
+    <div class="card-title">지출 추가</div>
+    <div class="exp-form">
+      <input type="text" id="exp-name" placeholder="항목명 (예: 블루씰)" autocomplete="off">
+      <input type="number" id="exp-yen" placeholder="엔" min="0" style="width:80px">
+      <select id="exp-day">
+        <option value="DAY1">DAY1</option>
+        <option value="DAY2">DAY2</option>
+        <option value="DAY3">DAY3</option>
+      </select>
+      <button class="exp-add" onclick="addExpense()">+</button>
+    </div>
+
+    <div class="exp-list" id="exp-list">
+      <div class="exp-empty" id="exp-empty">아직 지출 내역이 없어요 🙂</div>
+    </div>
+
+    <div class="totals-box" id="totals-box" style="display:none">
+      <div class="total-row">
+        <span class="total-lbl">💰 총 여행 경비</span>
+        <span class="total-val" id="t-total-yen">0엔</span>
+      </div>
+      <div class="total-row">
+        <span></span>
+        <span class="total-sub" id="t-total-won">≈ 0원</span>
+      </div>
+      <hr class="total-divider">
+      <div class="total-row">
+        <span class="total-lbl" id="t-today-lbl">📅 오늘 사용</span>
+        <span class="total-val" id="t-today-yen">0엔</span>
+      </div>
+      <div class="total-row">
+        <span></span>
+        <span class="total-sub" id="t-today-won">≈ 0원</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 일정 ==================== -->
+<div id="tab-tl" class="content">
+  <div class="flight-card" style="margin-top:4px">
+    <div class="flight-route"><span>부산 PUS</span><span style="opacity:.7">✈️→</span><span>오키나와 OKA</span></div>
+    <div class="flight-info"><span>진에어 LJ371</span><span>08:05→10:05</span><span>5.23(토)</span></div>
+  </div>
+
+  <div class="day-header open" onclick="toggleDay(this)">
+    <span class="day-badge">DAY 1</span><span class="day-title">나하 도착 · 남부 투어</span><span class="day-toggle">▼</span>
+  </div>
+  <div class="timeline open" id="day1">
+    <div class="tl-item">
+      <div class="tl-time">10:30</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🏯 슈리성</div>
+        <div class="tl-note" contenteditable="false">류큐 왕국 궁성, 세계문화유산</div>
+        <span class="chip chip-blue">400엔</span>
+        <div class="btn-row">
+          <button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=首里城+那覇+沖縄')">🗺 지도</button>
+          <span class="mapcode">맵코드 33 161 526*44</span>
+        </div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">13:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🏠 류큐 유리마을</div>
+        <div class="tl-note" contenteditable="false">오키나와 전통 유리공예 체험 & 쇼핑</div>
+        <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=琉球ガラス村+豊見城+沖縄')">🗺 지도</button></div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">14:30</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🌿 오키나와 월드 & 교쿠센도 동굴</div>
+        <div class="tl-note" contenteditable="false">30만 년 된 종유동굴, 류큐 전통문화</div>
+        <span class="chip chip-blue">2,000엔</span>
+        <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=おきなわワールド+南城市')">🗺 지도</button></div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">18:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🍺 국제거리 저녁 + 쇼핑</div>
+        <div class="tl-note" contenteditable="false">오키나와 최대 번화가, 1.6km 상점가</div>
+        <span class="chip chip-amber">오리온 맥주 / 소키소바</span>
+        <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=国際通り+那覇+沖縄')">🗺 지도</button></div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddTl('day1')">+ 일정 추가</button>
+  </div>
+
+  <div class="day-header" onclick="toggleDay(this)">
+    <span class="day-badge">DAY 2</span><span class="day-title">중부→북부 드라이브</span><span class="day-toggle">▼</span>
+  </div>
+  <div class="timeline" id="day2">
+    <div class="tl-item">
+      <div class="tl-time">09:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🏪 아메리칸 빌리지</div>
+        <div class="tl-note" contenteditable="false">미국 감성 복합 쇼핑몰 · 차탄 지역</div>
+        <span class="chip chip-amber">🍦 블루씰 필수!</span>
+        <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=アメリカンビレッジ+北谷+沖縄')">🗺 지도</button></div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">11:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🪨 만자모 절벽</div>
+        <div class="tl-note" contenteditable="false">코끼리 모양 기암절벽, 에메랄드빛 전망</div>
+        <span class="chip chip-blue">100엔</span>
+        <div class="btn-row">
+          <button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=万座毛+恩納村+沖縄')">🗺 지도</button>
+          <span class="mapcode">206 312 248*55</span>
+        </div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">12:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🤿 파란 동굴 스노쿨링 (마에다 곶)</div>
+        <div class="tl-note" contenteditable="false">오키나와 최고 스노쿨링 명소</div>
+        <span class="chip chip-amber">⚠️ 투어 사전 예약 필수</span>
+        <div class="btn-row">
+          <button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=真栄田岬+恩納村+沖縄')">🗺 지도</button>
+          <span class="mapcode">206 033 331*35</span>
+        </div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">15:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🦈 추라우미 수족관</div>
+        <div class="tl-note" contenteditable="false">세계 최대급, 고래상어 & 쥐가오리</div>
+        <span class="chip chip-blue">2,180엔</span>
+        <div class="btn-row">
+          <button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=美ら海水族館+本部+沖縄')">🗺 지도</button>
+          <span class="mapcode">553 075 797*74</span>
+        </div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">18:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🥩 모토부초 스테이크 저녁</div>
+        <div class="tl-note" contenteditable="false">고베바 / 얏바리 / 88스테이크</div>
+        <span class="chip chip-amber">⏰ 17:00~22:00</span>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddTl('day2')">+ 일정 추가</button>
+  </div>
+
+  <div class="day-header" onclick="toggleDay(this)">
+    <span class="day-badge">DAY 3</span><span class="day-title">마무리 · 귀국</span><span class="day-toggle">▼</span>
+  </div>
+  <div class="timeline" id="day3">
+    <div class="tl-item">
+      <div class="tl-time">07:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🌅 나미노우에 비치 산책</div>
+        <div class="tl-note" contenteditable="false">공항 근처 해변, 아침 산책</div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">09:00</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🚗 렌터카 반납 (마리오 렌터카)</div>
+        <div class="tl-note" contenteditable="false">예약번호: 202602182912</div>
+        <span class="chip chip-amber" style="background:#fff5f5;color:#c53030">⚠️ 공항 도착 90분 전 필수!</span>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">09:30</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">🛍️ 면세점 쇼핑</div>
+        <div class="tl-note" contenteditable="false">09:00~10:30 · 약 1시간 30분</div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">11:05</div><div class="tl-dot"></div>
+      <div class="tl-body">
+        <div class="tl-name" contenteditable="false">✈️ 오키나와 출발</div>
+        <div class="tl-note" contenteditable="false">진에어 LJ372 · 오키나와→부산 · 도착 13:05</div>
+        <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+      </div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddTl('day3')">+ 일정 추가</button>
+  </div>
+</div>
+
+<!-- ==================== 핵심 정보 HUB ==================== -->
+<div id="tab-hub" class="content">
+  <div class="sec" style="margin-top:4px">✈️ 항공</div>
+  <div class="card">
+    <div class="card-title">가는 편 · LJ371</div>
+    <div class="info-row"><span class="info-label">항공사</span><span class="info-value">진에어 (LJ)</span></div>
+    <div class="info-row"><span class="info-label">편명</span><span class="info-value">LJ 371</span></div>
+    <div class="info-row"><span class="info-label">날짜</span><span class="info-value">5.23(토)</span></div>
+    <div class="info-row"><span class="info-label">출발</span><span class="info-value">부산(PUS) 08:05</span></div>
+    <div class="info-row"><span class="info-label">도착</span><span class="info-value">오키나와(OKA) 10:05</span></div>
+    <div class="info-row"><span class="info-label">탑승 마감</span><span class="info-value">출발 30분 전</span></div>
+    <div class="info-row"><span class="info-label">수하물</span><span class="info-value">위탁 15kg / 기내 10kg</span></div>
+    <div class="info-row"><span class="info-label">좌석</span><span class="info-value" contenteditable="false">넓은 좌석 (확인 필요)</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">돌아오는 편 · LJ372</div>
+    <div class="info-row"><span class="info-label">편명</span><span class="info-value">LJ 372</span></div>
+    <div class="info-row"><span class="info-label">날짜</span><span class="info-value">5.25(월)</span></div>
+    <div class="info-row"><span class="info-label">출발</span><span class="info-value">오키나와(OKA) 11:05</span></div>
+    <div class="info-row"><span class="info-label">도착</span><span class="info-value">부산(PUS) 13:05</span></div>
+  </div>
+
+  <div class="sec">🚗 렌터카</div>
+  <div class="card">
+    <div class="card-title">마리오 렌터카</div>
+    <div class="info-row">
+      <span class="info-label">예약번호</span>
+      <span class="info-value" style="display:flex;align-items:center;gap:6px">
+        202602182912
+        <button class="btn btn-copy" style="padding:4px 8px;font-size:11px" onclick="copyText('202602182912')">복사</button>
+      </span>
+    </div>
+    <div class="info-row"><span class="info-label">픽업</span><span class="info-value">5.23(토) 10:30</span></div>
+    <div class="info-row"><span class="info-label">반납</span><span class="info-value" style="color:#c53030;font-weight:700">5.25(월) 10:00 ⚠️</span></div>
+    <div class="info-row"><span class="info-label">픽업 장소</span><span class="info-value">오키나와 공항 → 업체 셔틀</span></div>
+    <div class="info-row"><span class="info-label">보험</span><span class="info-value" contenteditable="false">확인 후 기입</span></div>
+    <div class="info-row"><span class="info-label">ETC 카드</span><span class="info-value" contenteditable="false">확인 후 기입</span></div>
+    <div class="info-row"><span class="info-label">긴급 연락</span>
+      <span class="info-value" style="display:flex;align-items:center;gap:6px">
+        <span contenteditable="false">확인 후 기입</span>
+        <button class="btn btn-call" style="padding:4px 8px;font-size:11px" onclick="callNumber(document.getElementById('mario-tel').textContent)">📞</button>
+      </span>
+    </div>
+    <div style="display:none" id="mario-tel">050-3161-0081</div>
+    <div class="btn-row">
+      <button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=マリオレンタカー+那覇空港+沖縄')">🗺 마리오 렌터카 위치</button>
+    </div>
+  </div>
+
+  <div class="sec">🏨 숙소</div>
+  <div class="card">
+    <div class="card-title">레쿠 오키나와 챠탄 스파&리조트</div>
+    <div class="info-row"><span class="info-label">체크인</span><span class="info-value">14:00</span></div>
+    <div class="info-row"><span class="info-label">체크아웃</span><span class="info-value">11:00</span></div>
+    <div class="info-row"><span class="info-label">객실</span><span class="info-value">오션뷰 더블룸 킹베드</span></div>
+    <div class="info-row"><span class="info-label">조식</span><span class="info-value">포함 (시간 확인 필요)</span></div>
+    <div class="info-row"><span class="info-label">수영장</span><span class="info-value">8F · 08:00~20:00 · 성인 2,000엔</span></div>
+    <div class="info-row"><span class="info-label">주차</span><span class="info-value">무료</span></div>
+    <div class="info-row"><span class="info-label">편의점</span><span class="info-value">1F 로손</span></div>
+    <div class="info-row"><span class="info-label">웰컴</span><span class="info-value">2F 드링크 & 아이스크림</span></div>
+    <div class="btn-row">
+      <button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=Leku+Okinawa+Chatan+Spa+Resort')">🗺 지도</button>
+      <button class="btn btn-copy" onclick="copyText('レク沖縄 チャタン スパ&リゾート')">주소 복사</button>
+    </div>
+  </div>
+
+  <div class="sec">📱 eSIM / 인터넷</div>
+  <div class="card">
+    <div class="card-title">인터넷 정보</div>
+    <div class="info-row"><span class="info-label">eSIM 업체</span><span class="info-value" contenteditable="false">확인 후 기입</span></div>
+    <div class="info-row"><span class="info-label">데이터 용량</span><span class="info-value" contenteditable="false">확인 후 기입</span></div>
+    <div class="info-row"><span class="info-label">고객센터</span><span class="info-value" contenteditable="false">확인 후 기입</span></div>
+    <div class="info-row"><span class="info-label">비고</span><span class="info-value" contenteditable="false">렌터카 업체 이심 여부 확인 필요</span></div>
+    <div class="alert alert-amber" style="margin-top:10px">
+      <div class="alert-body">렌터카 업체에서 이심 구입 가능 여부 출발 전 확인!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 렌터카 탭 ==================== -->
+<div id="tab-drive" class="content">
+  <div class="alert alert-red" style="margin-top:4px">
+    <div class="alert-title">🚨 반납 데드라인: 5.25(월) 10:00</div>
+    <div class="alert-body">공항 도착은 최소 11:05 탑승 기준 90분 전 = 09:35 이전</div>
+  </div>
+
+  <div class="sec">🇯🇵 일본 운전 핵심</div>
+  <div class="rule-card">
+    <div class="rule-title">⚠️ 반드시 기억할 규칙</div>
+    <ul class="rule-list">
+      <li>좌측통행 (한국 반대!) — 운전석이 오른쪽</li>
+      <li>우회전 시 반대 차선 교차 — 천천히, 신중하게</li>
+      <li>스쿨존 30km/h 제한, 시간대 철저 준수</li>
+      <li>교차로에서는 직진 우선, 우회전은 맨 나중</li>
+      <li>보행자 횡단 시 반드시 일시정지 (단속 많음)</li>
+      <li>음주운전 처벌 매우 엄격 (혈중 0.03%)</li>
+    </ul>
+  </div>
+
+  <div class="sec">⛽ 주유 방법</div>
+  <div class="fuel-row">
+    <div class="fuel-tag fuel-reg">レギュラー<br><span style="font-size:10px">일반 휘발유</span></div>
+    <div class="fuel-tag fuel-hi">ハイオク<br><span style="font-size:10px">고급 휘발유</span></div>
+    <div class="fuel-tag fuel-die">軽油<br><span style="font-size:10px">경유(디젤)</span></div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-title">셀프 주유 순서</div>
+    <div class="step"><div class="step-num">1</div><div class="step-body">기계 화면에서 <strong>セルフ</strong> 선택</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">연료 종류 선택 (렌터카는 보통 レギュラー)</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">결제 방법 선택 (현금 or 카드)</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">급유구 열고 노즐 꽂기 — 색 맞추기!</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body">레버 당기면 자동으로 가득 채워짐</div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-body">노즐 제자리, 영수증 버튼 누르기</div></div>
+  </div>
+
+  <div class="sec">🅿️ 주차 팁</div>
+  <div class="rule-card">
+    <div class="rule-title">코인 주차장 사용법</div>
+    <ul class="rule-list">
+      <li>입차 시 번호판 번호 기억 (또는 메모)</li>
+      <li>출차 전 정산기에서 구획 번호 입력 후 결제</li>
+      <li>결제 후 30분 이내 출차 — 시간 초과 시 추가 요금</li>
+      <li>신용카드 안 되는 곳도 있으니 현금 준비</li>
+      <li>관광지는 유료 주차장 이용 (대부분 300~500엔)</li>
+    </ul>
+  </div>
+
+  <div class="sec">🚨 사고 발생 시 대처</div>
+  <div class="rule-card">
+    <div class="alert alert-red" style="margin-bottom:10px;padding:10px 12px">
+      <div class="alert-body" style="font-size:13px">경찰(110) 또는 구급(119) → 렌터카 업체 연락 → 보험사 연락</div>
+    </div>
+    <div class="step"><div class="step-num">1</div><div class="step-body">인명 피해 확인 → 부상자 있으면 즉시 119</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">경찰 신고 (110) — 사고 후 반드시 경찰 접수</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">렌터카 업체 긴급 연락처로 전화</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">현장 사진 촬영 — 차량 손상, 주변 상황</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body">상대방 연락처, 차량번호 교환</div></div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-call" onclick="callNumber('110')">📞 경찰 110</button>
+      <button class="btn btn-call" onclick="callNumber('119')">🚑 구급 119</button>
+    </div>
+  </div>
+
+  <div class="sec">💬 렌터카 회화</div>
+  <div class="phrase-card" onclick="viewPhrase(this)">
+    <div class="phrase-jp">レギュラー満タンお願いします</div>
+    <div class="phrase-read">레귤러 만땅 오네가이시마스</div>
+    <div class="phrase-kr">일반 휘발유 가득 넣어주세요</div>
+  </div>
+  <div class="phrase-card" onclick="viewPhrase(this)">
+    <div class="phrase-jp">ETCカードはありますか？</div>
+    <div class="phrase-read">ETC카도와 아리마스카?</div>
+    <div class="phrase-kr">ETC 카드 있나요?</div>
+  </div>
+  <div class="phrase-card" onclick="viewPhrase(this)">
+    <div class="phrase-jp">保険は含まれていますか？</div>
+    <div class="phrase-read">호켄와 후쿠마레테이마스카?</div>
+    <div class="phrase-kr">보험 포함인가요?</div>
+  </div>
+  <div class="phrase-card" onclick="viewPhrase(this)">
+    <div class="phrase-jp">駐車場はどこですか？</div>
+    <div class="phrase-read">츄샤죠와 도코데스카?</div>
+    <div class="phrase-kr">주차장은 어디인가요?</div>
+  </div>
+  <div class="phrase-card" onclick="viewPhrase(this)">
+    <div class="phrase-jp">事故が起きました</div>
+    <div class="phrase-read">지코가 오키마시타</div>
+    <div class="phrase-kr">사고가 났습니다</div>
+  </div>
+  <div class="phrase-card" onclick="viewPhrase(this)">
+    <div class="phrase-jp">警察を呼んでください</div>
+    <div class="phrase-read">케이사츠오 욘데 쿠다사이</div>
+    <div class="phrase-kr">경찰 불러주세요</div>
+  </div>
+</div>
+
+<!-- ==================== 맛집·명소 ==================== -->
+<div id="tab-places" class="content">
+  <div class="sec" style="margin-top:4px">🍜 추천 맛집</div>
+  <div id="places-list">
+    <div class="card">
+      <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+      <div class="card-head"><div class="card-icon">🥩</div><div class="card-info">
+        <div class="card-name" contenteditable="false">규카츠 모토무라 나하점</div>
+        <div class="card-sub" contenteditable="false">나하 · DAY 1 점심 추천</div>
+      </div></div>
+      <div class="tags"><span class="tag tag-orange">규카츠</span><span class="tag tag-blue">나하</span><span class="tag tag-green">DAY1</span></div>
+      <div class="card-tip" contenteditable="false">바삭한 소고기 튀김 — 오키나와 필수 메뉴!</div>
+      <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=牛かつもと村+那覇+沖縄')">🗺 지도</button></div>
+    </div>
+    <div class="card">
+      <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+      <div class="card-head"><div class="card-icon">🐟</div><div class="card-info">
+        <div class="card-name" contenteditable="false">카이센동 (우오마루 / 티다 / 카이센 밧텐)</div>
+        <div class="card-sub" contenteditable="false">나하 · DAY 1</div>
+      </div></div>
+      <div class="tags"><span class="tag tag-green">해산물</span><span class="tag tag-blue">나하</span></div>
+      <div class="card-tip" contenteditable="false">⚠️ 카이센 밧텐은 오후 2시 30분 전까지!</div>
+    </div>
+    <div class="card">
+      <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+      <div class="card-head"><div class="card-icon">🍦</div><div class="card-info">
+        <div class="card-name" contenteditable="false">블루씰 아이스크림</div>
+        <div class="card-sub" contenteditable="false">아메리칸 빌리지 · DAY 2</div>
+      </div></div>
+      <div class="tags"><span class="tag tag-purple">디저트</span><span class="tag tag-blue">차탄</span></div>
+      <div class="card-tip" contenteditable="false">오키나와 소울 아이스크림! 여러 맛 도전</div>
+      <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=Blue+Seal+アメリカンビレッジ')">🗺 지도</button></div>
+    </div>
+    <div class="card">
+      <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+      <div class="card-head"><div class="card-icon">🥩</div><div class="card-info">
+        <div class="card-name" contenteditable="false">스테이크 (고베바 / 얏바리 / 88스테이크)</div>
+        <div class="card-sub" contenteditable="false">DAY 2 저녁 · 17:00~22:00</div>
+      </div></div>
+      <div class="tags"><span class="tag tag-orange">스테이크</span><span class="tag tag-blue">북부</span><span class="tag tag-green">DAY2</span></div>
+      <div class="card-tip" contenteditable="false">수지: 블루씰·스테이크 / 초이: 잭스 or 88!</div>
+    </div>
+    <div class="card">
+      <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+      <div class="card-head"><div class="card-icon">🌮</div><div class="card-info">
+        <div class="card-name" contenteditable="false">A&E 버거 / 타코라이스</div>
+        <div class="card-sub" contenteditable="false">아메리칸 빌리지 · DAY 2</div>
+      </div></div>
+      <div class="tags"><span class="tag tag-orange">아메리칸</span><span class="tag tag-purple">예약 가능</span></div>
+    </div>
+    <div class="card">
+      <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+      <div class="card-head"><div class="card-icon">🏬</div><div class="card-info">
+        <div class="card-name" contenteditable="false">메가 돈키호테</div>
+        <div class="card-sub" contenteditable="false">국제거리 · 쇼핑 / 과자 / 의약품</div>
+      </div></div>
+      <div class="tags"><span class="tag tag-blue">잡화</span><span class="tag tag-green">과자</span><span class="tag tag-purple">의약품</span></div>
+      <div class="card-tip" contenteditable="false">오키나와 캐릭터 티셔츠 · 세금 환급 가능</div>
+      <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=ドン・キホーテ+国際通り+那覇')">🗺 지도</button></div>
+    </div>
+  </div>
+  <button class="add-btn-dashed" id="add-place-btn" onclick="openAddPlace()">+ 맛집·명소 추가</button>
+</div>
+
+<!-- ==================== 체크리스트 ==================== -->
+<div id="tab-check" class="content">
+  <div class="check-group" data-gid="g0">
+    <div class="check-group-title">📋 출발 전 필수</div>
+    <div class="check-items">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">비짓재팬 (Visit Japan Web) 등록</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">여권 유효기간 확인</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">국제 운전면허증 (초이 & 수지 각각)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">이심 구입 확인 (렌터카 업체)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">마에다 곶 스노쿨링 투어 예약</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">차량 무선 충전기</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <button class="add-btn-dashed" onclick="openAddCheck(this)">+ 항목 추가</button>
+  </div>
+  <div class="check-group" data-gid="g1">
+    <div class="check-group-title">👙 짐 챙기기</div>
+    <div class="check-items">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">수영복</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">스노쿨링 장비 (마스크, 핀 등)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">비상약 (소화제, 지사제)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">자외선 차단제 (SPF 50 이상 권장)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">우산 / 우비 (우기 대비)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">아가용품 (필요 시)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <button class="add-btn-dashed" onclick="openAddCheck(this)">+ 항목 추가</button>
+  </div>
+  <div class="check-group" data-gid="g2">
+    <div class="check-group-title">🍽️ 먹고 싶은 것</div>
+    <div class="check-items">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">수지: 스테이크</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">수지: 블루씰 아이스크림</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">초이: 잭스 or 88 스테이크</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">A&E 버거 / 타코라이스</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">오키나와 소바</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <button class="add-btn-dashed" onclick="openAddCheck(this)">+ 항목 추가</button>
+  </div>
+  <div class="check-group" data-gid="g3">
+    <div class="check-group-title">🎁 사야 하는 것</div>
+    <div class="check-items">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">오빠 직장 선물</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">오키나와 캐릭터 티셔츠</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">과자류 (돈키호테)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-label">의약품 (소화제 등)</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <button class="add-btn-dashed" onclick="openAddCheck(this)">+ 항목 추가</button>
+  </div>
+</div>
+
+<!-- ==================== 회화 ==================== -->
+<div id="tab-phrase" class="content">
+  <div class="alert alert-blue" style="margin-top:4px;margin-bottom:12px">
+    <div class="alert-body">💡 카드를 탭하면 크게 볼 수 있어요. 편집 모드에서 추가/삭제 가능.</div>
+  </div>
+
+  <div class="phrase-cat" data-cat="호텔">
+    <div class="pcat-title">🏨 호텔·숙소</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">チェックインをお願いします</div><div class="phrase-read" contenteditable="false">체크인오 오네가이시마스</div><div class="phrase-kr" contenteditable="false">체크인 부탁드립니다</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">朝食はどこですか？</div><div class="phrase-read" contenteditable="false">쵸쇼쿠와 도코데스카?</div><div class="phrase-kr" contenteditable="false">조식은 어디서 먹나요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">Wi-Fiのパスワードを教えてください</div><div class="phrase-read" contenteditable="false">와이파이노 파스와도오 오시에테 쿠다사이</div><div class="phrase-kr" contenteditable="false">Wi-Fi 비밀번호 알려주세요</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="식당">
+    <div class="pcat-title">🍜 식당·주문</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">これをください</div><div class="phrase-read" contenteditable="false">코레오 쿠다사이</div><div class="phrase-kr" contenteditable="false">이것 주세요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">お会計をお願いします</div><div class="phrase-read" contenteditable="false">오카이케이오 오네가이시마스</div><div class="phrase-kr" contenteditable="false">계산해 주세요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">おすすめは何ですか？</div><div class="phrase-read" contenteditable="false">오스스메와 난데스카?</div><div class="phrase-kr" contenteditable="false">추천 메뉴가 뭔가요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">二人です</div><div class="phrase-read" contenteditable="false">후타리데스</div><div class="phrase-kr" contenteditable="false">두 명이에요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">辛くないですか？</div><div class="phrase-read" contenteditable="false">카라쿠나이데스카?</div><div class="phrase-kr" contenteditable="false">맵지 않나요?</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="편의점">
+    <div class="pcat-title">🏪 편의점</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">袋はいりません</div><div class="phrase-read" contenteditable="false">후쿠로와 이리마센</div><div class="phrase-kr" contenteditable="false">봉투 필요 없어요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">温めてください</div><div class="phrase-read" contenteditable="false">아타타메테 쿠다사이</div><div class="phrase-kr" contenteditable="false">데워주세요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">お箸をください</div><div class="phrase-read" contenteditable="false">오하시오 쿠다사이</div><div class="phrase-kr" contenteditable="false">젓가락 주세요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">カードで払えますか？</div><div class="phrase-read" contenteditable="false">카도데 하라에마스카?</div><div class="phrase-kr" contenteditable="false">카드로 결제 되나요?</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="길찾기">
+    <div class="pcat-title">🗺️ 길찾기</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">道に迷いました</div><div class="phrase-read" contenteditable="false">미치니 마요이마시타</div><div class="phrase-kr" contenteditable="false">길을 잃었어요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">ここはどこですか？</div><div class="phrase-read" contenteditable="false">코코와 도코데스카?</div><div class="phrase-kr" contenteditable="false">여기가 어딘가요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">歩いてどのくらいかかりますか？</div><div class="phrase-read" contenteditable="false">아루이테 도노쿠라이 카카리마스카?</div><div class="phrase-kr" contenteditable="false">걸어서 얼마나 걸리나요?</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="스노쿨링">
+    <div class="pcat-title">🤿 스노쿨링·해변</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">写真を撮ってもらえますか？</div><div class="phrase-read" contenteditable="false">샤신오 톳테 모라에마스카?</div><div class="phrase-kr" contenteditable="false">사진 찍어주실 수 있나요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">シャワーはありますか？</div><div class="phrase-read" contenteditable="false">샤워와 아리마스카?</div><div class="phrase-kr" contenteditable="false">샤워실 있나요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">泳ぎが得意じゃないです</div><div class="phrase-read" contenteditable="false">오요기가 토쿠이쟈나이데스</div><div class="phrase-kr" contenteditable="false">수영을 잘 못해요</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="공항">
+    <div class="pcat-title">✈️ 공항</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">搭乗口はどこですか？</div><div class="phrase-read" contenteditable="false">토죠구치와 도코데스카?</div><div class="phrase-kr" contenteditable="false">탑승구 어디인가요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">荷物はどこで受け取れますか？</div><div class="phrase-read" contenteditable="false">니모츠와 도코데 우케토레마스카?</div><div class="phrase-kr" contenteditable="false">수하물 어디서 찾나요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">飛行機は遅延していますか？</div><div class="phrase-read" contenteditable="false">히코키와 치엔시테이마스카?</div><div class="phrase-kr" contenteditable="false">비행기 지연됐나요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">免税店はどこですか？</div><div class="phrase-read" contenteditable="false">멘제이텐와 도코데스카?</div><div class="phrase-kr" contenteditable="false">면세점 어디 있나요?</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="쇼핑">
+    <div class="pcat-title">🛍️ 쇼핑</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">いくらですか？</div><div class="phrase-read" contenteditable="false">이쿠라데스카?</div><div class="phrase-kr" contenteditable="false">얼마예요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">試着してもいいですか？</div><div class="phrase-read" contenteditable="false">시챠쿠시테모 이이데스카?</div><div class="phrase-kr" contenteditable="false">입어봐도 되나요?</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">免税できますか？</div><div class="phrase-read" contenteditable="false">멘제이 데키마스카?</div><div class="phrase-kr" contenteditable="false">면세 되나요?</div></div>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+
+  <div class="phrase-cat" data-cat="긴급">
+    <div class="pcat-title">🆘 긴급 상황</div>
+    <div class="phrase-items">
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">助けてください！</div><div class="phrase-read" contenteditable="false">타스케테 쿠다사이!</div><div class="phrase-kr" contenteditable="false">도와주세요!</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">病院に連れて行ってください</div><div class="phrase-read" contenteditable="false">뵤인니 츠레테 잇테 쿠다사이</div><div class="phrase-kr" contenteditable="false">병원에 데려가 주세요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">タクシーを呼んでください</div><div class="phrase-read" contenteditable="false">타쿠시오 욘데 쿠다사이</div><div class="phrase-kr" contenteditable="false">택시 불러주세요</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">携帯が使えません</div><div class="phrase-read" contenteditable="false">케이타이가 츠카에마센</div><div class="phrase-kr" contenteditable="false">휴대폰이 안 됩니다</div></div>
+      <div class="phrase-card" onclick="viewPhrase(this)"><div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+        <div class="phrase-jp" contenteditable="false">韓国語が話せる人はいますか？</div><div class="phrase-read" contenteditable="false">칸코쿠고가 하나세루 히토와 이마스카?</div><div class="phrase-kr" contenteditable="false">한국어 하시는 분 있나요?</div></div>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-call" onclick="callNumber('110')">📞 경찰 110</button>
+      <button class="btn btn-call" onclick="callNumber('119')">🚑 구급 119</button>
+    </div>
+    <button class="add-btn-dashed" onclick="openAddPhrase(this)">+ 회화 추가</button>
+  </div>
+</div>
+
+<!-- ==================== 우천 플랜 ==================== -->
+<div id="tab-rain" class="content">
+  <div class="alert alert-amber" style="margin-top:4px">
+    <div class="alert-title">☔ 5월 오키나와 = 우기 시작</div>
+    <div class="alert-body">비가 와도 즐길 수 있는 실내 일정을 미리 준비해뒀어요!</div>
+  </div>
+
+  <div class="sec">🏛️ 실내 관광지</div>
+  <div class="rain-card">
+    <div class="rain-title">🦈 추라우미 수족관 (우선 추천!)</div>
+    <div class="rain-item">비 오는 날 더 여유롭게 관람 가능 · 2,180엔</div>
+    <div class="rain-item">고래상어·쥐가오리 대수조 — 압도적 스케일</div>
+    <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=美ら海水族館+本部+沖縄')">🗺 지도</button></div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-title">🌿 오키나와 월드 & 교쿠센도 동굴</div>
+    <div class="rain-item">동굴이라 비 상관없음 · 2,000엔</div>
+    <div class="rain-item">류큐 전통공예 체험도 실내에서 가능</div>
+    <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=おきなわワールド+南城市')">🗺 지도</button></div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-title">🏯 슈리성</div>
+    <div class="rain-item">일부 실내 관람 가능 · 우산 있으면 충분</div>
+    <div class="rain-item">빗속 세계문화유산도 분위기 있음!</div>
+  </div>
+
+  <div class="sec">🛍️ 쇼핑 중심 대체 일정</div>
+  <div class="rain-card">
+    <div class="rain-title">🏬 이온몰 오키나와 라이카무</div>
+    <div class="rain-item">대형 쇼핑몰 · 몽벨(아웃도어) 매장 있음</div>
+    <div class="rain-item">푸드코트, 영화관까지 반나절 충분</div>
+    <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=イオンモール沖縄ライカム')">🗺 지도</button></div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-title">🎡 DMM 카리유시 수족관 (나하)</div>
+    <div class="rain-item">실내 + 아트 감성 수족관 · 나하 근처</div>
+    <div class="rain-item">인스타 감성 사진 명소로도 유명</div>
+    <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=DMMかりゆし水族館+豊見城')">🗺 지도</button></div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-title">☕ 카페 투어 — 차탄 지역</div>
+    <div class="rain-item">아메리칸 빌리지 주변 감성 카페 다수</div>
+    <div class="rain-item">선셋비치 뷰 카페 — 비 오는 날 오션뷰도 운치 있음!</div>
+  </div>
+  <div class="rain-card">
+    <div class="rain-title">🏬 파르코시티 (나하)</div>
+    <div class="rain-item">쇼핑 + 레스토랑 · 나하 메인 상권</div>
+    <div class="rain-item">의류, 잡화, 오키나와 기념품까지</div>
+    <div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=パルコシティ+那覇+沖縄')">🗺 지도</button></div>
+  </div>
+
+  <div class="sec">💡 우천 TIP</div>
+  <div class="alert alert-blue">
+    <div class="alert-title">우산 vs 우비</div>
+    <div class="alert-body">렌터카 여행이라 이동 중엔 우산으로 충분. 스노쿨링 예정일 비 오면 수족관으로 교체 추천!</div>
+  </div>
+  <div class="alert alert-green">
+    <div class="alert-title">비 오는 날 숙소 활용</div>
+    <div class="alert-body">레쿠 리조트 8F 수영장(실내 여부 확인)과 대욕장 — 비 오는 날 느긋하게 보내기 최고!</div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div class="overlay" id="modal-tl"><div class="modal">
+  <h3>📅 일정 추가</h3>
+  <input type="hidden" id="tl-target-day">
+  <label>시간</label><input type="text" id="tl-time" placeholder="10:00">
+  <label>장소·내용</label><input type="text" id="tl-name" placeholder="🏖 비세자키 해변">
+  <label>설명 (선택)</label><input type="text" id="tl-note" placeholder="스노쿨링 명소">
+  <label>비용·팁 (선택)</label><input type="text" id="tl-chip" placeholder="무료 / 투어 예약 필수">
+  <div class="modal-btns">
+    <button class="btn-cancel" onclick="closeModal('modal-tl')">취소</button>
+    <button class="btn-primary" onclick="addTlItem()">추가</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="modal-place"><div class="modal">
+  <h3>🍜 맛집·명소 추가</h3>
+  <label>이모지 + 이름</label><input type="text" id="p-name" placeholder="🏖 비세자키 해변">
+  <label>위치·설명</label><input type="text" id="p-sub" placeholder="모토부 북부 · DAY 2">
+  <label>팁 (선택)</label><textarea id="p-tip" placeholder="꼭 먹어야 할 메뉴!"></textarea>
+  <label>구글맵 검색어 (선택)</label><input type="text" id="p-map" placeholder="비세자키 해변 오키나와">
+  <div class="modal-btns">
+    <button class="btn-cancel" onclick="closeModal('modal-place')">취소</button>
+    <button class="btn-primary" onclick="addPlace()">추가</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="modal-check"><div class="modal">
+  <h3>✅ 항목 추가</h3>
+  <input type="hidden" id="check-target">
+  <label>항목 내용</label><input type="text" id="check-label" placeholder="선크림 챙기기">
+  <div class="modal-btns">
+    <button class="btn-cancel" onclick="closeModal('modal-check')">취소</button>
+    <button class="btn-primary" onclick="addCheckItem()">추가</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="modal-phrase"><div class="modal">
+  <h3>💬 회화 추가</h3>
+  <input type="hidden" id="ph-target">
+  <label>일본어</label><input type="text" id="ph-jp" placeholder="ありがとうございます">
+  <label>발음 (한국어)</label><input type="text" id="ph-read" placeholder="아리가토 고자이마스">
+  <label>뜻</label><input type="text" id="ph-kr" placeholder="감사합니다">
+  <div class="modal-btns">
+    <button class="btn-cancel" onclick="closeModal('modal-phrase')">취소</button>
+    <button class="btn-primary" onclick="addPhrase()">추가</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="modal-view"><div class="modal" style="border-radius:20px;text-align:center">
+  <div class="pv-jp" id="view-jp"></div>
+  <div class="pv-read" id="view-read"></div>
+  <div class="pv-kr" id="view-kr"></div>
+  <button class="btn-primary" onclick="closeModal('modal-view')">닫기</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let editMode = false;
+const DEPART = new Date('2026-05-23');
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  updateDday();
+  loadChecks();
+  loadExpenses();
+  updateDashProgress();
+});
+
+function updateDday() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.ceil((DEPART - today) / 86400000);
+  const num = document.getElementById('dday-num');
+  const badge = document.getElementById('dday-badge');
+  if (diff > 0) { num.textContent = 'D-' + diff; badge.textContent = 'D-' + diff; }
+  else if (diff === 0) { num.textContent = 'D-Day!'; badge.textContent = 'D-Day!'; }
+  else { num.textContent = '여행 중!'; badge.textContent = '여행 중!'; }
+}
+
+// ── TABS ──
+function showTab(name, el) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  // scroll tab into view
+  if (el) el.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+}
+
+// ── EDIT MODE ──
+function toggleEdit() {
+  editMode = !editMode;
+  document.body.classList.toggle('editing', editMode);
+  const btn = document.getElementById('editToggle');
+  btn.textContent = editMode ? '✅ 완료' : '✏️ 편집';
+  btn.classList.toggle('on', editMode);
+  document.querySelectorAll('[contenteditable]').forEach(el => {
+    el.contentEditable = editMode ? 'true' : 'false';
+  });
+  if (!editMode) toast('변경 내용 저장 완료!');
+}
+
+// ── TIMELINE ──
+function toggleDay(h) { h.classList.toggle('open'); h.nextElementSibling.classList.toggle('open'); }
+function delTl(btn) { btn.closest('.tl-item').remove(); }
+
+let tlTargetDay = null;
+function openAddTl(dayId) {
+  tlTargetDay = document.getElementById(dayId);
+  ['tl-time','tl-name','tl-note','tl-chip'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-tl');
+}
+function addTlItem() {
+  const time = document.getElementById('tl-time').value.trim();
+  const name = document.getElementById('tl-name').value.trim();
+  const note = document.getElementById('tl-note').value.trim();
+  const chip = document.getElementById('tl-chip').value.trim();
+  if (!name) { toast('내용을 입력해주세요'); return; }
+  const btn = tlTargetDay.querySelector('.add-btn-dashed');
+  const div = document.createElement('div');
+  div.className = 'tl-item';
+  div.innerHTML = `<div class="tl-time">${time||'--'}</div><div class="tl-dot"></div>
+    <div class="tl-body">
+      <div class="tl-name" contenteditable="${editMode}">${name}</div>
+      ${note?`<div class="tl-note" contenteditable="${editMode}">${note}</div>`:''}
+      ${chip?`<span class="chip chip-amber">${chip}</span>`:''}
+      <div class="edit-actions" style="position:absolute;top:8px;right:8px"><button class="del-btn" onclick="delTl(this)">🗑</button></div>
+    </div>`;
+  tlTargetDay.insertBefore(div, btn);
+  closeModal('modal-tl'); toast('일정 추가됨!');
+}
+
+// ── PLACES ──
+function delCard(btn) { btn.closest('.card').remove(); }
+function openAddPlace() {
+  ['p-name','p-sub','p-tip','p-map'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-place');
+}
+function addPlace() {
+  const name = document.getElementById('p-name').value.trim();
+  const sub = document.getElementById('p-sub').value.trim();
+  const tip = document.getElementById('p-tip').value.trim();
+  const mapQ = document.getElementById('p-map').value.trim();
+  if (!name) { toast('이름을 입력해주세요'); return; }
+  const list = document.getElementById('places-list');
+  const addBtn = document.getElementById('add-place-btn');
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="edit-actions" style="position:absolute;top:10px;right:10px"><button class="del-btn" onclick="delCard(this)">🗑</button></div>
+    <div class="card-head"><div class="card-icon">📍</div><div class="card-info">
+      <div class="card-name" contenteditable="${editMode}">${name}</div>
+      <div class="card-sub" contenteditable="${editMode}">${sub}</div>
+    </div></div>
+    ${tip?`<div class="card-tip" contenteditable="${editMode}">${tip}</div>`:''}
+    ${mapQ?`<div class="btn-row"><button class="btn btn-map" onclick="openMap('https://maps.google.com/?q=${encodeURIComponent(mapQ)}')">🗺 지도</button></div>`:''}`;
+  list.insertBefore(card, addBtn);
+  closeModal('modal-place'); toast('추가됨!');
+}
+
+// ── CHECKLIST ──
+function toggleCheck(item) {
+  if (editMode) return;
+  item.classList.toggle('done');
+  updateProgress(item.closest('.check-group'));
+  updateDashProgress();
+  saveChecks();
+}
+function delCheck(e, btn) {
+  e.stopPropagation();
+  const item = btn.closest('.check-item');
+  const g = item.closest('.check-group');
+  item.remove();
+  updateProgress(g);
+  updateDashProgress();
+  saveChecks();
+}
+function updateProgress(g) {
+  const all = g.querySelectorAll('.check-item').length;
+  const done = g.querySelectorAll('.check-item.done').length;
+  const fill = g.querySelector('.progress-fill');
+  if (fill) fill.style.width = (all ? done/all*100 : 0) + '%';
+}
+function updateDashProgress() {
+  const all = document.querySelectorAll('#tab-check .check-item').length;
+  const done = document.querySelectorAll('#tab-check .check-item.done').length;
+  const pct = all ? Math.round(done/all*100) : 0;
+  const prog = document.getElementById('dash-prog');
+  const txt = document.getElementById('dash-prog-text');
+  const pctEl = document.getElementById('check-pct');
+  if (prog) prog.style.width = pct + '%';
+  if (txt) txt.textContent = done + ' / ' + all + ' 완료';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+function saveChecks() {
+  const state = {};
+  document.querySelectorAll('#tab-check .check-group').forEach((g, gi) => {
+    g.querySelectorAll('.check-item').forEach((item, ii) => {
+      state[gi + '_' + ii] = item.classList.contains('done');
+    });
+  });
+  try { localStorage.setItem('oki_checks', JSON.stringify(state)); } catch(e) {}
+}
+function loadChecks() {
+  try {
+    const state = JSON.parse(localStorage.getItem('oki_checks') || '{}');
+    document.querySelectorAll('#tab-check .check-group').forEach((g, gi) => {
+      g.querySelectorAll('.check-item').forEach((item, ii) => {
+        if (state[gi + '_' + ii]) item.classList.add('done');
+      });
+      updateProgress(g);
+    });
+  } catch(e) {}
+}
+
+let checkTargetGroup = null;
+function openAddCheck(btn) {
+  checkTargetGroup = btn.previousElementSibling;
+  document.getElementById('check-label').value = '';
+  openModal('modal-check');
+}
+function addCheckItem() {
+  const label = document.getElementById('check-label').value.trim();
+  if (!label) { toast('내용을 입력해주세요'); return; }
+  const item = document.createElement('div');
+  item.className = 'check-item';
+  item.onclick = function(){ toggleCheck(this); };
+  item.innerHTML = `<div class="check-box"></div><span class="check-label">${label}</span><button class="del-btn edit-actions" onclick="delCheck(event,this)" style="margin-left:auto">🗑</button>`;
+  checkTargetGroup.appendChild(item);
+  updateProgress(item.closest('.check-group'));
+  updateDashProgress();
+  closeModal('modal-check'); toast('항목 추가됨!');
+}
+
+// ── PHRASES ──
+let phraseTargetItems = null;
+function openAddPhrase(btn) {
+  phraseTargetItems = btn.previousElementSibling;
+  ['ph-jp','ph-read','ph-kr'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-phrase');
+}
+function addPhrase() {
+  const jp = document.getElementById('ph-jp').value.trim();
+  const read = document.getElementById('ph-read').value.trim();
+  const kr = document.getElementById('ph-kr').value.trim();
+  if (!jp) { toast('일본어를 입력해주세요'); return; }
+  const card = document.createElement('div');
+  card.className = 'phrase-card';
+  card.onclick = function(){ viewPhrase(this); };
+  card.innerHTML = `
+    <div class="edit-actions" style="position:absolute;top:6px;right:6px"><button class="del-btn" onclick="delPhrase(event,this)">🗑</button></div>
+    <div class="phrase-jp" contenteditable="${editMode}">${jp}</div>
+    <div class="phrase-read" contenteditable="${editMode}">${read}</div>
+    <div class="phrase-kr" contenteditable="${editMode}">${kr}</div>`;
+  phraseTargetItems.appendChild(card);
+  closeModal('modal-phrase'); toast('회화 추가됨!');
+}
+function delPhrase(e, btn) { e.stopPropagation(); btn.closest('.phrase-card').remove(); }
+function viewPhrase(card) {
+  if (editMode) return;
+  document.getElementById('view-jp').textContent = card.querySelector('.phrase-jp').textContent;
+  document.getElementById('view-read').textContent = card.querySelector('.phrase-read').textContent;
+  document.getElementById('view-kr').textContent = card.querySelector('.phrase-kr').textContent;
+  openModal('modal-view');
+}
+
+// ── UTILITIES ──
+function openMap(url) { window.open(url, '_blank'); }
+function callNumber(num) { window.location.href = 'tel:' + num; }
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(() => toast('복사됨: ' + txt)).catch(() => {
+    // fallback
+    const el = document.createElement('textarea');
+    el.value = txt; document.body.appendChild(el);
+    el.select(); document.execCommand('copy'); document.body.removeChild(el);
+    toast('복사됨!');
+  });
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('show'); });
+});
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── EXPENSE TRACKER ──
+let expenses = [];
+let exRate = 9.70;
+
+function onRateChange() {
+  const v = parseFloat(document.getElementById('rate-input').value);
+  if (!isNaN(v) && v > 0) exRate = v;
+  document.getElementById('rate-hint').textContent =
+    '1,000엔 ≈ ' + Math.round(1000 * exRate).toLocaleString() + '원  |  10,000엔 ≈ ' + Math.round(10000 * exRate).toLocaleString() + '원';
+  renderTotals();
+  try { localStorage.setItem('oki_rate', exRate.toString()); } catch(e) {}
+}
+
+function getTodayDay() {
+  const t = new Date(); t.setHours(0,0,0,0);
+  const d = Math.floor((t - new Date('2026-05-23')) / 86400000);
+  return d === 0 ? 'DAY1' : d === 1 ? 'DAY2' : d === 2 ? 'DAY3' : null;
+}
+
+function addExpense() {
+  const name = document.getElementById('exp-name').value.trim();
+  const yen  = parseInt(document.getElementById('exp-yen').value, 10);
+  const day  = document.getElementById('exp-day').value;
+  if (!name)       { toast('항목명을 입력해주세요'); return; }
+  if (!yen || yen <= 0) { toast('금액을 입력해주세요'); return; }
+  expenses.push({ id: Date.now(), name, yen, day });
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-yen').value  = '';
+  renderExpenses();
+  saveExpenses();
+  toast(name + ' 추가됨!');
+}
+
+function deleteExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  renderExpenses();
+  saveExpenses();
+}
+
+function renderExpenses() {
+  const list  = document.getElementById('exp-list');
+  const empty = document.getElementById('exp-empty');
+  const box   = document.getElementById('totals-box');
+
+  // remove old items (keep empty msg node)
+  list.querySelectorAll('.exp-item').forEach(el => el.remove());
+
+  if (expenses.length === 0) {
+    empty.style.display = 'block';
+    box.style.display   = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  box.style.display   = 'block';
+
+  // newest first
+  [...expenses].reverse().forEach(exp => {
+    const div = document.createElement('div');
+    div.className = 'exp-item';
+    div.innerHTML =
+      `<span class="exp-name">${exp.name}</span>` +
+      `<span class="exp-day-tag">${exp.day}</span>` +
+      `<span class="exp-yen">${exp.yen.toLocaleString()}엔</span>` +
+      `<button class="exp-del" onclick="deleteExpense(${exp.id})" title="삭제">🗑</button>`;
+    list.appendChild(div);
+  });
+
+  renderTotals();
+}
+
+function renderTotals() {
+  if (expenses.length === 0) return;
+
+  const total     = expenses.reduce((s, e) => s + e.yen, 0);
+  const todayDay  = getTodayDay();
+  const todayAmt  = todayDay
+    ? expenses.filter(e => e.day === todayDay).reduce((s, e) => s + e.yen, 0)
+    : 0;
+
+  document.getElementById('t-total-yen').textContent = total.toLocaleString() + '엔';
+  document.getElementById('t-total-won').textContent = '≈ ' + Math.round(total * exRate).toLocaleString() + '원';
+  document.getElementById('t-today-yen').textContent = todayAmt.toLocaleString() + '엔';
+  document.getElementById('t-today-won').textContent = '≈ ' + Math.round(todayAmt * exRate).toLocaleString() + '원';
+
+  const lbl = document.getElementById('t-today-lbl');
+  lbl.textContent = todayDay ? '📅 오늘 (' + todayDay + ') 사용' : '📅 오늘 사용';
+}
+
+function saveExpenses() {
+  try { localStorage.setItem('oki_expenses', JSON.stringify(expenses)); } catch(e) {}
+}
+
+function loadExpenses() {
+  try {
+    const r = localStorage.getItem('oki_rate');
+    if (r) {
+      exRate = parseFloat(r);
+      document.getElementById('rate-input').value = exRate.toFixed(2);
+      onRateChange();
+    }
+    const saved = localStorage.getItem('oki_expenses');
+    if (saved) { expenses = JSON.parse(saved); renderExpenses(); }
+  } catch(e) {}
+}
+
+// ── 오늘 날짜로 DAY 셀렉트 자동 선택 ──
+(function setDefaultDay() {
+  const d = getTodayDay();
+  if (d) {
+    const sel = document.getElementById('exp-day');
+    if (sel) sel.value = d;
+  }
+})();
+
+// init all progress bars
+document.querySelectorAll('.check-group').forEach(g => updateProgress(g));
+</script>
+
+<script>
+// 서비스워커 등록 (배포 후 동작)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('SW 등록 완료'))
+      .catch(e => console.log('SW 등록 실패:', e));
+  });
+}
+</script>
+</body>
+</html>
